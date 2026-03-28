@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -8,37 +9,56 @@ public class PlayerHealth : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
-        UIManager.Instance.UpdateHealth(currentHealth, maxHealth);
+        UpdateUI();
+    }
+
+    void Update()
+    {
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.hKey.wasPressedThisFrame)
+            {
+                TakeDamage(10);
+            }
+
+            if (Keyboard.current.jKey.wasPressedThisFrame)
+            {
+                Heal(10);
+            }
+        }
     }
 
     public void TakeDamage(int damage)
     {
         currentHealth -= damage;
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
 
-        if (currentHealth < 0)
-            currentHealth = 0;
-
-        UIManager.Instance.UpdateHealth(currentHealth, maxHealth);
+        UpdateUI();
 
         if (currentHealth == 0)
         {
-            GameManager.Instance.GameOver();
+            Debug.Log("Game Over");
+
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.GameOver();
+            }
         }
     }
 
     public void Heal(int amount)
     {
         currentHealth += amount;
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
 
-        if (currentHealth > maxHealth)
-            currentHealth = maxHealth;
-
-        UIManager.Instance.UpdateHealth(currentHealth, maxHealth);
+        UpdateUI();
     }
 
-    public void ResetHealth()
+    void UpdateUI()
     {
-        currentHealth = maxHealth;
-        UIManager.Instance.UpdateHealth(currentHealth, maxHealth);
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.UpdateHealth(currentHealth, maxHealth);
+        }
     }
 }
